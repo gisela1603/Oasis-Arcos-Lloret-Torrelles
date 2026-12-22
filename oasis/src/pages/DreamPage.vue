@@ -1,6 +1,5 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-
 import { RouterLink } from 'vue-router'
 import DreamAmbientBackground from '../components/DreamAmbientBackground.vue'
 import MoonPhaseCard from '../components/MoonPhaseCard.vue'
@@ -9,12 +8,16 @@ const dreamMessageVisible = ref(false)
 let revealTimer
 
 onMounted(() => {
+  dreamMessageVisible.value = false
   revealTimer = window.setTimeout(() => {
     dreamMessageVisible.value = true
   }, 1800)
 })
 
-onBeforeUnmount(() => window.clearTimeout(revealTimer))
+onBeforeUnmount(() => {
+  window.clearTimeout(revealTimer)
+  dreamMessageVisible.value = false
+})
 </script>
 
 <template>
@@ -24,7 +27,7 @@ onBeforeUnmount(() => window.clearTimeout(revealTimer))
       <h1 class="display-dream dream-final-title">Has llegado a tu sueño deseado</h1>
       <MoonPhaseCard compact variant="dream" />
     </div>
-    <RouterLink class="dream-button final-home-button dream-final-home-button" to="/choose">
+    <RouterLink class="dream-button final-home-button dream-final-home-button" to="/">
       Volver a soñar <span aria-hidden="true">↻</span>
     </RouterLink>
   </section>
@@ -47,7 +50,6 @@ onBeforeUnmount(() => window.clearTimeout(revealTimer))
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  transform: translateX(-50%);
   text-align: center;
   visibility: hidden;
   opacity: 0;
@@ -88,7 +90,6 @@ onBeforeUnmount(() => window.clearTimeout(revealTimer))
   font-size: 0.78rem;
   text-decoration: none;
 }
-
 
 .final-home-button {
   position: absolute;

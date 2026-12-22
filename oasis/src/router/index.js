@@ -21,4 +21,19 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
+let isInitialNavigation = true
+
+router.beforeEach((to) => {
+  if (isInitialNavigation) {
+    isInitialNavigation = false
+
+    const navEntries = performance.getEntriesByType?.('navigation')
+    const isReload = navEntries?.[0]?.type === 'reload'
+
+    if (isReload && to.path !== '/') {
+      return { path: '/', replace: true }
+    }
+  }
+})
+
 export default router

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import dreamAmbientImage from '../assets/dream-ambient.png'
 
 const props = defineProps({
-  /** URL de la ilustración de "sueño bonito" (opcional; si no se pasa, se usa el fondo pastel procedural) */
+  /** URL de la ilustración de "sueño bonito" */
   imageSrc: {
     type: String,
     default: dreamAmbientImage,
