@@ -1,0 +1,117 @@
+{
+  "exploracion": [
+    {
+      "id": "eco",
+      "titulo": "Eco",
+      "subtitulo": "Ondas y murmullos",
+      "descripcion": "Las ondas se extienden como si el sueño recordara cada paso anterior.",
+      "tendencia": "sueno",
+      "peso": 1
+    },
+    {
+      "id": "espejo",
+      "titulo": "Espejo",
+      "subtitulo": "Reflejos y distorsión",
+      "descripcion": "Una superficie flotante devuelve una versión cambiante del paisaje.",
+      "tendencia": "neutro",
+      "peso": 0
+    },
+    {
+      "id": "umbral",
+      "titulo": "Umbral",
+      "subtitulo": "Puertas o grietas",
+      "descripcion": "Una abertura en el aire sugiere que el sueño aún no está cerrado.",
+      "tendencia": "pesadilla",
+      "peso": -1
+    }
+  ],
+  "rutas": [
+    {
+      "id": "A",
+      "titulo": "Pregunta",
+      "descripcion": "Una voz o un dilema te interroga"
+    },
+    {
+      "id": "B",
+      "titulo": "Interacción",
+      "descripcion": "Tocar la materia del sueño"
+    },
+    {
+      "id": "C",
+      "titulo": "Elección visual",
+      "descripcion": "Dejarse atraer por una forma"
+    }
+  ],
+  "preguntas": [
+    {
+      "id": "p1",
+      "tema": "El rincón frágil",
+      "texto": "Entre las luces del paisaje aparece un fragmento que parece a punto de disolverse. ¿Qué haces?",
+      "opciones": [
+        { "id": "1", "label": "Me acerco despacio y acompaño el ritmo del espacio para sostenerlo.", "tendencia": "sueno", "peso": 1 },
+        { "id": "2", "label": "Permanezco a cierta distancia observando antes de intervenir.", "tendencia": "neutro", "peso": 0 },
+        { "id": "3", "label": "Retrocedo deprisa para no quedar atrapado en lo que se deshace.", "tendencia": "pesadilla", "peso": -1 }
+      ]
+    },
+    {
+      "id": "p2",
+      "tema": "El horizonte que se curva",
+      "texto": "La línea del horizonte empieza a doblarse como vidrio caliente. ¿Cómo respondes?",
+      "opciones": [
+        { "id": "1", "label": "Acepto la curva y dejo que el paisaje me lleve sin resistencia.", "tendencia": "sueno", "peso": 1 },
+        { "id": "2", "label": "Me quedo quieto viendo qué partes cambian y cuáles no.", "tendencia": "neutro", "peso": 0 },
+        { "id": "3", "label": "Intento enderezar o sujetar lo que parecía estable.", "tendencia": "pesadilla", "peso": -1 }
+      ]
+    },
+    {
+      "id": "p3",
+      "tema": "El eco en el espacio",
+      "texto": "Un sonido lejano se repite hasta confundirse con el latido del entorno. ¿Qué eliges?",
+      "opciones": [
+        { "id": "1", "label": "Sintonizo con el pulso más suave y dejo que me guíe.", "tendencia": "sueno", "peso": 1 },
+        { "id": "2", "label": "Escucho en silencio cómo se transforman los tonos.", "tendencia": "neutro", "peso": 0 },
+        { "id": "3", "label": "Intento aislarme del sonido cuando empieza a agobiar.", "tendencia": "pesadilla", "peso": -1 }
+      ]
+    },
+    {
+      "id": "p4",
+      "tema": "Luz y sombra",
+      "texto": "Un sendero se divide entre un claro cálido, una bruma suave y un pasillo de sombras. ¿Por dónde avanzas?",
+      "opciones": [
+        { "id": "1", "label": "Seguir la luz cálida hasta ver qué revela.", "tendencia": "sueno", "peso": 1 },
+        { "id": "2", "label": "Cruzar la bruma con paso lento y atento.", "tendencia": "neutro", "peso": 0 },
+        { "id": "3", "label": "Adentrarme en la sombra para ver qué se oculta.", "tendencia": "pesadilla", "peso": -1 }
+      ]
+    },
+    {
+      "id": "p5",
+      "tema": "El umbral",
+      "texto": "Frente a ti aparece una puerta entreabierta que deja ver otro escenario. ¿Qué decides?",
+      "opciones": [
+        { "id": "1", "label": "Cruzarla con curiosidad serena.", "tendencia": "sueno", "peso": 1 },
+        { "id": "2", "label": "Asomarme un momento sin cruzar del todo.", "tendencia": "neutro", "peso": 0 },
+        { "id": "3", "label": "Empujarla de golpe o evitar mirarla.", "tendencia": "pesadilla", "peso": -1 }
+      ]
+    }
+  ],
+  "eleccionVisual": [
+    {
+      "id": "sereno",
+      "titulo": "Elemento sereno",
+      "subtitulo": "Luz y formas suaves",
+      "descripcion": "Una figura luminosa de contornos redondeados que abre un respiro en el sueño.",
+      "tendencia": "sueno",
+      "peso": 1,
+      "claseForma": "forma-serena"
+    },
+    {
+      "id": "inquietante",
+      "titulo": "Elemento inquietante",
+      "subtitulo": "Sombras y formas irregulares",
+      "descripcion": "Una presencia densa de bordes angulosos rodeada de sombra y tensión.",
+      "tendencia": "pesadilla",
+      "peso": -1,
+      "claseForma": "forma-inquietante"
+    }
+  ]
+}
