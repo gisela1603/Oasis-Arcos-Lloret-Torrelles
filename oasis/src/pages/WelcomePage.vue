@@ -12,7 +12,6 @@ onMounted(() => {
   <section class="welcome-page container">
     <div class="row align-items-center min-vh-hero">
       <div class="col-lg-7 welcome-copy">
-        <div class="eyebrow mb-4"><span class="eyebrow-dot"></span> Una experiencia creada por tus elecciones</div>
         <h1 class="display-dream welcome-title">
           Welcome to<br />
           <span class="dream-word">the Dream</span>
@@ -22,6 +21,7 @@ onMounted(() => {
         </p>
         <div class="d-flex flex-wrap align-items-center gap-4 mt-4">
           <RouterLink class="dream-button" to="/choose">Entrar en el sueño <span aria-hidden="true">↗</span></RouterLink>
+          <RouterLink class="dream-button secondary-dream-button" to="/accessibility">Opciones de accesibilidad</RouterLink>
           <span class="welcome-note"><span class="note-sparkle">✦</span> Tu sueño será único</span>
         </div>
       </div>

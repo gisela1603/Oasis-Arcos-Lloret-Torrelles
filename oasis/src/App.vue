@@ -6,6 +6,7 @@ import NightmareTransitionOverlay from './components/NightmareTransitionOverlay.
 import dreamPortalImg from './assets/dream-portal.jpg'
 import nightmarePortalImg from './assets/nightmare-portal.jpg'
 import { dreamState } from './state/dream'
+import { accessibilityState } from './state/accessibility'
 
 const router = useRouter()
 const route = useRoute()
@@ -55,6 +56,68 @@ function avanzarRuta(rutaActual, siguientePregunta) {
 
 provide('advance-random-route', avanzarRuta)
 
+let descriptionTimer
+
+function describeCurrentPage() {
+  if (!accessibilityState.audioDescription || !('speechSynthesis' in window)) return
+
+  window.clearTimeout(descriptionTimer)
+  window.speechSynthesis.cancel()
+
+  descriptionTimer = window.setTimeout(() => {
+    const main = document.querySelector('main')
+    if (!main) return
+
+    const elements = main.querySelectorAll(
+      'h1, h2, p, a, button, [role="switch"]',
+    )
+
+    const parts = []
+
+    elements.forEach((element) => {
+      if (element.closest('[aria-hidden="true"]')) return
+
+      const style = window.getComputedStyle(element)
+      if (style.display === 'none' || style.visibility === 'hidden') return
+
+      const text = (
+        element.getAttribute('aria-label')
+        || element.textContent
+        || ''
+      ).replace(/\s+/g, ' ').trim()
+
+      if (text && !parts.includes(text)) parts.push(text)
+    })
+
+    if (!parts.length) return
+
+    const utterance = new SpeechSynthesisUtterance(parts.join('. '))
+    utterance.lang = 'es-ES'
+
+    const spanishVoice = window.speechSynthesis
+      .getVoices()
+      .find((voice) => voice.lang?.toLowerCase().startsWith('es'))
+
+    if (spanishVoice) utterance.voice = spanishVoice
+
+    window.speechSynthesis.speak(utterance)
+  }, 1400)
+}
+
+watch(
+  () => [route.fullPath, accessibilityState.audioDescription],
+  ([, audioDescription]) => {
+    if (!audioDescription) {
+      window.clearTimeout(descriptionTimer)
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+      return
+    }
+
+    describeCurrentPage()
+  },
+  { immediate: true },
+)
+
 watch(
   () => route.path,
   (path) => {
@@ -91,6 +154,7 @@ function navigateToOutcome(outcome) {
 
 <template>
   <div class="dream-app" :class="{ 'dream-app--nightmare': dreamState.theme === 'nightmare' }">
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
     <DreamTransitionOverlay
       :active="dreamState.transition === 'dream'"
       :image-src="dreamPortalImg"
@@ -101,7 +165,7 @@ function navigateToOutcome(outcome) {
       :image-src="nightmarePortalImg"
       @done="finishTransition('nightmare')"
     />
-    <main>
+    <main id="main-content">
       <RouterView v-slot="{ Component }">
         <Transition name="dream-transition" mode="out-in">
           <component :is="Component" :key="route.fullPath" />
@@ -365,6 +429,50 @@ a {
 .secondary-dream-button:hover {
   color: #51445f;
   background: rgb(255 255 255 / 60%);
+}
+
+html.accessibility-keyboard-navigation .skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  background: #51465f;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform 180ms ease;
+}
+
+html.accessibility-keyboard-navigation .skip-link:focus {
+  transform: translateY(0);
+}
+
+html.accessibility-keyboard-navigation :focus-visible {
+  outline: 3px solid #4b7bec;
+  outline-offset: 5px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: -1000;
+  opacity: 0;
+}
+
+html.accessibility-large-text {
+  font-size: 20px;
+}
+
+
+html.accessibility-reduced-motion *,
+html.accessibility-reduced-motion *::before,
+html.accessibility-reduced-motion *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

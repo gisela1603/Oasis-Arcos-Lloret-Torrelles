@@ -4,6 +4,7 @@ import WelcomePage from '../pages/WelcomePage.vue'
 import FlowPage from '../pages/FlowPage.vue'
 import ChoosePage from '../pages/ChoosePage.vue'
 import DreamPage from '../pages/DreamPage.vue'
+import AccessibilityPage from '../pages/AccessibilityPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,7 @@ const router = createRouter({
     { path: '/question', redirect: '/play' },
     { path: '/create', redirect: '/play' },
     { path: '/dream', name: 'dream', component: DreamPage },
+    { path: '/accessibility', name: 'accessibility', component: AccessibilityPage },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior: () => ({ top: 0 }),

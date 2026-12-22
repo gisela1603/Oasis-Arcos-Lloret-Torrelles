@@ -1,11 +1,12 @@
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DreamAmbientBackground from '../components/DreamAmbientBackground.vue'
 import NightmareAmbientBackground from '../components/NightmareAmbientBackground.vue'
 import interactionDreamOrb from '../assets/interaction-dream-orb.png'
 import nightmareTransitionImg from '../assets/nightmare-transition.jpg'
 import oasisData from '../data/oasisData.json'
+import MoonPhaseCard from '../components/MoonPhaseCard.vue'
 import { addDreamScore, dreamState } from '../state/dream'
 
 const route = useRoute()
@@ -21,6 +22,10 @@ const interactionNextStep = ref(
 )
 let changeTimer
 let collapseTimer
+let nightmareRevealTimer
+let dreamRevealTimer
+const nightmareMessageVisible = ref(false)
+const dreamMessageVisible = ref(false)
 
 const routeSteps = [
   [
@@ -75,9 +80,29 @@ onMounted(() => {
   }
 })
 
+watch(step, (newStep) => {
+  window.clearTimeout(nightmareRevealTimer)
+  window.clearTimeout(dreamRevealTimer)
+  nightmareMessageVisible.value = false
+  dreamMessageVisible.value = false
+
+  if (newStep === 'nightmare') {
+    nightmareRevealTimer = window.setTimeout(() => {
+      nightmareMessageVisible.value = true
+    }, 1800)
+  }
+
+  if (newStep === 'beautiful') {
+    dreamRevealTimer = window.setTimeout(() => {
+      dreamMessageVisible.value = true
+    }, 1800)
+  }
+}, { immediate: true })
+
 onBeforeUnmount(() => {
   window.clearTimeout(changeTimer)
   window.clearTimeout(collapseTimer)
+  window.clearTimeout(nightmareRevealTimer)
 })
 
 const currentQuestion = computed(() => questions[step.value])
@@ -199,22 +224,31 @@ function startAgain() {
       :intensity="0.85"
       :entry-animation="true"
     />
-    <RouterLink v-if="isNightmare" class="nightmare-home-button" to="/">
-      Volver al inicio
-    </RouterLink>
+    <div
+      v-if="isNightmare"
+      class="nightmare-final-message"
+      :class="{ 'is-visible': nightmareMessageVisible }"
+    >
+      <h1 class="display-dream nightmare-final-title">Has caído en una pesadilla</h1>
+      <MoonPhaseCard compact variant="nightmare" />
+      <button type="button" class="dream-button final-home-button nightmare-final-home-button" @click="startAgain">
+        Volver a soñar <span aria-hidden="true">↻</span>
+      </button>
+    </div>
     <DreamAmbientBackground v-if="result?.title === 'Un sueño bonito'" />
-    <div v-if="!isNightmare" class="flow-card">
-      <template v-if="result">
-        <div class="result-orb" aria-hidden="true">{{ result.icon }}</div>
-        <div class="eyebrow mb-3">El sueño te ha encontrado</div>
-        <h1 class="display-dream flow-title">{{ result.title }}</h1>
-        <p class="flow-description">{{ result.description }}</p>
-        <button type="button" class="dream-button mt-3" @click="startAgain">
-          Volver a soñar <span aria-hidden="true">↻</span>
-        </button>
-      </template>
-
-      <template v-else-if="isInteractive">
+    <div
+      v-if="step === 'beautiful' && result"
+      class="dream-final-message"
+      :class="{ 'is-visible': dreamMessageVisible }"
+    >
+      <h1 class="display-dream dream-final-title">Has llegado a tu sueño deseado</h1>
+      <MoonPhaseCard compact variant="dream" />
+      <button type="button" class="dream-button" @click="startAgain">
+        Volver a soñar <span aria-hidden="true">↻</span>
+      </button>
+    </div>
+    <div v-if="!isNightmare && step !== 'beautiful'" class="flow-card">
+      <template v-if="isInteractive">
         <div class="eyebrow mb-3">Un pequeño gesto puede cambiarlo todo</div>
         <h1 class="display-dream flow-title">Toca el sueño cinco veces</h1>
         <p class="flow-description">Cada toque transforma un poquito su color o su forma.</p>
@@ -314,31 +348,132 @@ function startAgain() {
   padding: 0;
 }
 
-.nightmare-home-button {
+.dream-final-message {
   position: fixed;
-  z-index: 2;
-  bottom: 1.25rem;
+  z-index: 3;
+  bottom: 5.25rem;
   left: 50%;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 999px;
-  color: #f5eff9;
-  background: rgb(20 16 28 / 30%);
-  font-size: 0.75rem;
-  text-decoration: none;
+  display: flex;
+  width: min(90%, 620px);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
   transform: translateX(-50%);
-  transition: background 180ms ease, transform 180ms ease;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(18px);
+  transform: translateX(-50%) scale(1.04);
+  transition:
+    opacity 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 1400ms;
+  will-change: opacity, filter, transform;
 }
 
-.nightmare-home-button:hover {
+.dream-final-message.is-visible {
+  visibility: visible;
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(-50%) scale(1);
+  transition-delay: 0ms;
+}
+
+.dream-final-title {
+  margin: 0;
+  color: #51465f;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  line-height: 1.05;
+  text-shadow: 0 4px 22px rgb(255 255 255 / 30%);
+}
+
+.nightmare-final-message {
+  position: fixed;
+  z-index: 3;
+  bottom: 5.25rem;
+  left: 50%;
+  display: flex;
+  width: min(90%, 620px);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  transform: translateX(-50%);
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(18px);
+  transform: translateX(-50%) scale(1.04);
+  transition:
+    opacity 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 1400ms;
+  will-change: opacity, filter, transform;
+}
+
+.nightmare-final-message.is-visible {
+  visibility: visible;
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(-50%) scale(1);
+  transition-delay: 0ms;
+}
+
+.nightmare-result-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.68rem 1.1rem;
+  border: 1px solid rgb(221 199 238 / 40%);
+  border-radius: 999px;
+  color: #f8f3fb;
+  background: rgb(125 94 145 / 48%);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.nightmare-final-title {
+  margin: 0;
+  color: #c7a4df;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  line-height: 1.05;
+  text-shadow: 0 4px 22px rgb(26 18 35 / 35%);
+}
+
+.nightmare-moon-card {
+  position: static;
+  transform: none;
+}
+
+.result-moon-card {
+  margin: 1.25rem auto 0;
+}
+
+.final-home-button {
+  min-height: 44px;
+  padding: 0.68rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.final-home-button:hover {
+  transform: scale(1.035);
+}
+
+.nightmare-final-home-button {
+  border-color: rgb(221 199 238 / 40%);
+  color: #f8f3fb;
+  background: rgb(125 94 145 / 48%);
+}
+
+.nightmare-final-home-button:hover {
   color: #fff;
-  background: rgb(20 16 28 / 52%);
-  transform: translateX(-50%) translateY(-2px);
-}
-
-.nightmare-home-button:focus-visible {
-  outline: 2px solid #d7c3e9;
-  outline-offset: 4px;
+  background: rgb(125 94 145 / 66%);
+  transform: scale(1.035);
+  box-shadow: 0 10px 28px rgb(18 11 25 / 24%);
 }
 
 .flow-card {
