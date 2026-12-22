@@ -32,11 +32,11 @@ function selectMood(choice) {
 <template>
   <section class="container choose-page">
     <div class="choose-content">
-      <div class="row g-3 choice-row" role="group" aria-label="Elige una forma">
+      <div class="choice-row" role="group" aria-label="Elige una forma">
         <div
           v-for="(choice, index) in isJourneyRoute ? visualChoices : moods"
           :key="choice.id"
-          class="col-4"
+          class="choice-cell"
         >
           <button
             type="button"
@@ -57,19 +57,23 @@ function selectMood(choice) {
 
 <style scoped>
 .choose-page {
+  display: flex;
+  align-items: center;
   min-height: 100vh;
   max-width: 1120px;
-  padding-top: 5rem;
+  padding-top: 4rem;
   padding-bottom: 4rem;
 }
 
 .choose-content {
-  margin-top: 6rem;
+  width: 100%;
   text-align: center;
 }
 
 .choice-row {
-  margin-top: 4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .choice-figure {
@@ -110,21 +114,31 @@ function selectMood(choice) {
 }
 
 @media (max-width: 575.98px) {
-  .choose-content {
-    margin-top: 2rem;
+  .choose-page {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
   }
 
   .choice-row {
-    margin-top: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    min-height: calc(100svh - 4rem);
+  }
+
+  .choice-cell {
+    display: grid;
+    place-items: center;
   }
 
   .choice-figure {
-    min-height: 155px;
+    width: min(100%, 220px);
+    height: 100%;
+    min-height: 0;
   }
 
   .choice-figure__image {
-    max-height: 145px;
+    max-height: min(170px, 25svh);
   }
-
 }
 </style>

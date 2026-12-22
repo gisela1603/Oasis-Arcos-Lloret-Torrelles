@@ -209,10 +209,7 @@ function changeDream() {
 }
 
 function startAgain() {
-  changes.value = 0
-  changeNotice.value = false
-  interactionNextStep.value = 'question-2'
-  step.value = 'question-1'
+  router.replace('/')
 }
 </script>
 
