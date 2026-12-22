@@ -72,7 +72,7 @@ function handleReadScreen() {
       <div class="option-row">
         <div>
           <h2>Audiodescripción / Voz</h2>
-          <p>Transcribe en voz alta las pantallas y cierres de la web.</p>
+          <p>Describe en voz alta los controles y las escenas al pasar el puntero o usar el teclado.</p>
         </div>
         <button
           class="toggle"

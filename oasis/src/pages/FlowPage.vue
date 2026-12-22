@@ -214,7 +214,13 @@ function startAgain() {
 </script>
 
 <template>
-  <section class="container flow-page" :class="{ 'flow-page--nightmare': isNightmare }">
+  <section
+    class="container flow-page"
+    :class="{ 'flow-page--nightmare': isNightmare }"
+    :aria-label="isNightmare ? 'Escena de pesadilla' : step === 'beautiful' ? 'Escena del sueño' : undefined"
+    :tabindex="isNightmare || step === 'beautiful' ? 0 : undefined"
+    :data-audio-description="isNightmare ? 'Paisaje oscuro y abstracto, con formas retorcidas azul verdosas y violetas, atravesadas por destellos rojos.' : step === 'beautiful' ? 'Paisaje abstracto de sueño, con ondas suaves rosa, crema y verde agua, y pequeños destellos luminosos.' : undefined"
+  >
     <NightmareAmbientBackground
       v-if="isNightmare"
       :image-src="nightmareTransitionImg"
@@ -254,7 +260,7 @@ function startAgain() {
             type="button"
             class="dream-orb"
             :style="orbStyle"
-            :aria-label="`Cambiar el sueño, ${Math.min(changes, 5)} de 5 toques`"
+            aria-label="Orbe luminoso violeta. Debes hacer clic cinco veces para transformar el sueño."
             @click="touchDream"
           >
             <span class="orb-shape" aria-hidden="true">{{ changes % 2 === 0 ? '✧' : '◌' }}</span>
@@ -284,7 +290,7 @@ function startAgain() {
         <h1 class="display-dream flow-title">Interactúa con el paisaje</h1>
         <p class="flow-description">Toca el sueño para transformarlo y continuar.</p>
         <div class="dream-orb-wrap">
-          <button type="button" class="dream-orb dream-orb--illustration" :style="orbStyle" @click="touchDream" aria-label="Interactuar con el sueño">
+          <button type="button" class="dream-orb dream-orb--illustration" :style="orbStyle" @click="touchDream" aria-label="Esfera violeta luminosa. Debes hacer clic cinco veces para transformar el paisaje y continuar.">
             <img :src="interactionDreamOrb" alt="" class="dream-orb__image" />
           </button>
         </div>

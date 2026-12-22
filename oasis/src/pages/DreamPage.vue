@@ -21,7 +21,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="dream-result-page" aria-label="Sueño">
+  <section
+    class="dream-result-page"
+    aria-label="Escena del sueño"
+    tabindex="0"
+    data-audio-description="Paisaje abstracto de sueño, con ondas suaves rosa, crema y verde agua, y pequeños destellos luminosos."
+  >
     <DreamAmbientBackground :entry-animation="true" />
     <div class="dream-final-message" :class="{ 'is-visible': dreamMessageVisible }">
       <h1 class="display-dream dream-final-title">Has llegado a tu sueño deseado</h1>

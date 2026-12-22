@@ -6,7 +6,7 @@ import NightmareTransitionOverlay from './components/NightmareTransitionOverlay.
 import dreamPortalImg from './assets/dream-portal.jpg'
 import nightmarePortalImg from './assets/nightmare-portal.jpg'
 import { dreamState } from './state/dream'
-import { accessibilityState } from './state/accessibility'
+import { accessibilityState, speakText } from './state/accessibility'
 
 const router = useRouter()
 const route = useRoute()
@@ -56,67 +56,55 @@ function avanzarRuta(rutaActual, siguientePregunta) {
 
 provide('advance-random-route', avanzarRuta)
 
-let descriptionTimer
+const describedControlStates = new WeakMap()
 
-function describeCurrentPage() {
-  if (!accessibilityState.audioDescription || !('speechSynthesis' in window)) return
+function describeControl(event) {
+  if (!accessibilityState.audioDescription || !(event.target instanceof Element)) return
 
-  window.clearTimeout(descriptionTimer)
-  window.speechSynthesis.cancel()
+  const control = event.target.closest('button, a, [role="switch"], [data-audio-description]')
+  if (!control) return
+  if (event.type === 'pointerover' && control.contains(event.relatedTarget)) return
 
-  descriptionTimer = window.setTimeout(() => {
-    const main = document.querySelector('main')
-    if (!main) return
+  const state = describedControlStates.get(control) ?? {
+    pointer: false,
+    focus: false,
+    announced: false,
+  }
 
-    const elements = main.querySelectorAll(
-      'h1, h2, p, a, button, [role="switch"]',
-    )
+  if (event.type === 'pointerover') state.pointer = true
+  if (event.type === 'focusin') state.focus = true
 
-    const parts = []
+  if (!state.announced) {
+    state.announced = true
+    const description = (
+      control.getAttribute('data-audio-description')
+      || control.getAttribute('aria-label')
+      || control.innerText
+      || control.textContent
+      || ''
+    ).replace(/\s+/g, ' ').trim()
 
-    elements.forEach((element) => {
-      if (element.closest('[aria-hidden="true"]')) return
+    if (description) speakText(description)
+  }
 
-      const style = window.getComputedStyle(element)
-      if (style.display === 'none' || style.visibility === 'hidden') return
-
-      const text = (
-        element.getAttribute('aria-label')
-        || element.textContent
-        || ''
-      ).replace(/\s+/g, ' ').trim()
-
-      if (text && !parts.includes(text)) parts.push(text)
-    })
-
-    if (!parts.length) return
-
-    const utterance = new SpeechSynthesisUtterance(parts.join('. '))
-    utterance.lang = 'es-ES'
-
-    const spanishVoice = window.speechSynthesis
-      .getVoices()
-      .find((voice) => voice.lang?.toLowerCase().startsWith('es'))
-
-    if (spanishVoice) utterance.voice = spanishVoice
-
-    window.speechSynthesis.speak(utterance)
-  }, 1400)
+  describedControlStates.set(control, state)
 }
 
-watch(
-  () => [route.fullPath, accessibilityState.audioDescription],
-  ([, audioDescription]) => {
-    if (!audioDescription) {
-      window.clearTimeout(descriptionTimer)
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-      return
-    }
+function stopDescribingControl(event) {
+  if (!(event.target instanceof Element)) return
 
-    describeCurrentPage()
-  },
-  { immediate: true },
-)
+  const control = event.target.closest('button, a, [role="switch"], [data-audio-description]')
+  if (!control) return
+  if (control.contains(event.relatedTarget)) return
+
+  const state = describedControlStates.get(control)
+  if (!state) return
+
+  if (event.type === 'pointerout') state.pointer = false
+  if (event.type === 'focusout') state.focus = false
+
+  if (!state.pointer && !state.focus) describedControlStates.delete(control)
+}
 
 watch(
   () => route.path,
@@ -165,7 +153,13 @@ function navigateToOutcome(outcome) {
       :image-src="nightmarePortalImg"
       @done="finishTransition('nightmare')"
     />
-    <main id="main-content">
+    <main
+      id="main-content"
+      @pointerover="describeControl"
+      @focusin="describeControl"
+      @pointerout="stopDescribingControl"
+      @focusout="stopDescribingControl"
+    >
       <RouterView v-slot="{ Component }">
         <Transition name="dream-transition" mode="out-in">
           <component :is="Component" :key="route.fullPath" />
