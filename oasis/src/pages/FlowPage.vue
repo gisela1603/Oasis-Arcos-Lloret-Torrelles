@@ -8,6 +8,7 @@ import nightmareTransitionImg from '../assets/nightmare-transition.jpg'
 import oasisData from '../data/oasisData.json'
 import MoonPhaseCard from '../components/MoonPhaseCard.vue'
 import { addDreamScore, dreamState } from '../state/dream'
+import { accessibilityState, speakText } from '../state/accessibility'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +25,7 @@ let changeTimer
 let collapseTimer
 let nightmareRevealTimer
 let dreamRevealTimer
+let questionAnnouncementTimer
 const nightmareMessageVisible = ref(false)
 const dreamMessageVisible = ref(false)
 
@@ -103,12 +105,34 @@ onBeforeUnmount(() => {
   window.clearTimeout(changeTimer)
   window.clearTimeout(collapseTimer)
   window.clearTimeout(nightmareRevealTimer)
+  window.clearTimeout(questionAnnouncementTimer)
 })
 
 const currentQuestion = computed(() => questions[step.value])
 const isInteractive = computed(() => step.value === 'interactive')
 const isChange = computed(() => step.value === 'change')
 const isNightmare = computed(() => step.value === 'nightmare')
+const questionPrompt = computed(() => {
+  if (isInteractive.value || isChange.value || isNightmare.value || step.value === 'beautiful' || isJourneyRouteB.value) {
+    return ''
+  }
+
+  return isJourneyRouteA.value
+    ? journeyQuestion.value?.prompt ?? ''
+    : currentQuestion.value?.prompt ?? ''
+})
+
+watch(
+  () => [questionPrompt.value, accessibilityState.audioDescription],
+  ([prompt, audioDescription]) => {
+    window.clearTimeout(questionAnnouncementTimer)
+    if (!audioDescription || !prompt) return
+
+    questionAnnouncementTimer = window.setTimeout(() => speakText(prompt), 500)
+  },
+  { immediate: true },
+)
+
 const result = computed(() => {
   if (step.value === 'beautiful') {
     return {
@@ -297,7 +321,11 @@ function startAgain() {
       </template>
       <template v-else-if="isJourneyRouteA">
         <div class="eyebrow mb-3">Ruta A · Pregunta {{ journeyQuestion.number }}</div>
-        <h1 class="display-dream flow-title question-prompt">{{ journeyQuestion.prompt }}</h1>
+        <h1
+          class="display-dream flow-title question-prompt"
+          :data-audio-description="questionPrompt"
+          tabindex="0"
+        >{{ journeyQuestion.prompt }}</h1>
         <div class="answer-actions">
           <button
             v-for="option in journeyQuestion.options"
@@ -314,7 +342,11 @@ function startAgain() {
       </template>
       <template v-else>
         <div class="eyebrow mb-3">Pregunta {{ currentQuestion.number }}</div>
-        <h1 class="display-dream flow-title question-prompt">{{ currentQuestion.prompt }}</h1>
+        <h1
+          class="display-dream flow-title question-prompt"
+          :data-audio-description="questionPrompt"
+          tabindex="0"
+        >{{ currentQuestion.prompt }}</h1>
         <div class="answer-actions">
           <button
             v-for="option in currentQuestion.options"
